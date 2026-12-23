@@ -4,6 +4,7 @@ import static org.infinispan.telemetry.InfinispanSpanAttributes.CACHE_NAME;
 import static org.infinispan.telemetry.InfinispanSpanAttributes.CATEGORY;
 import static org.infinispan.telemetry.InfinispanSpanAttributes.SERVER_ADDRESS;
 
+import org.infinispan.telemetry.InfinispanContext;
 import org.infinispan.telemetry.InfinispanSpan;
 import org.infinispan.telemetry.InfinispanSpanAttributes;
 import org.infinispan.telemetry.InfinispanSpanContext;
@@ -15,6 +16,7 @@ import io.opentelemetry.api.trace.SpanBuilder;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
 import io.opentelemetry.context.propagation.TextMapGetter;
 
 public class OpenTelemetryService implements InfinispanTelemetry, TextMapGetter<InfinispanSpanContext> {
@@ -59,6 +61,16 @@ public class OpenTelemetryService implements InfinispanTelemetry, TextMapGetter<
             .setParent(extractedContext);
 
       return createOpenTelemetrySpan(builder, attributes);
+   }
+
+   @Override
+   public InfinispanContext currentContext() {
+      Context context = Context.current();
+      return () -> {
+         //noinspection resource
+         Scope scope = context.makeCurrent();
+         return scope::close;
+      };
    }
 
    @Override

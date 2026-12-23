@@ -15,6 +15,7 @@ import org.infinispan.commons.util.concurrent.CompletionStages;
 import org.infinispan.remoting.responses.CacheNotFoundResponse;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.statetransfer.OutdatedTopologyException;
+import org.infinispan.telemetry.InfinispanContext;
 import org.infinispan.util.concurrent.BlockingRunnable;
 
 /**
@@ -30,6 +31,7 @@ public abstract class BaseBlockingRunnable implements BlockingRunnable {
    protected final Reply reply;
    protected final boolean sync;
    protected Response response;
+   private final InfinispanContext context;
    private final BiConsumer<Response, Throwable> handleBeforeInvoke = this::handleBeforeInvoke;
 
    protected BaseBlockingRunnable(BasePerCacheInboundInvocationHandler handler, CacheRpcCommand command, Reply reply,
@@ -38,14 +40,17 @@ public abstract class BaseBlockingRunnable implements BlockingRunnable {
       this.command = command;
       this.reply = reply;
       this.sync = sync;
+      this.context = handler.telemetryService.currentContext();
    }
 
    @Override
    public void run() {
-      if (sync) {
-         runSync();
-      } else {
-         runAsync();
+      try (var scope = context.makeCurrent()) {
+         if (sync) {
+            runSync();
+         } else {
+            runAsync();
+         }
       }
    }
 
@@ -80,7 +85,7 @@ public abstract class BaseBlockingRunnable implements BlockingRunnable {
       } else if (CompletionStages.isCompletedSuccessfully(beforeStage)) {
          handleBeforeInvoke(CompletionStages.join(beforeStage), null);
       } else {
-         beforeStage.whenComplete(handleBeforeInvoke);
+         beforeStage.whenComplete(wrap(handleBeforeInvoke));
       }
    }
 
@@ -122,7 +127,7 @@ public abstract class BaseBlockingRunnable implements BlockingRunnable {
          invokedComplete(commandFuture.join(), null);
       } else {
          // Not worried about caching this method invocation, as this runnable is only used once
-         commandFuture.whenComplete(this::invokedComplete);
+         commandFuture.whenComplete(wrap(this::invokedComplete));
       }
    }
 
@@ -141,6 +146,17 @@ public abstract class BaseBlockingRunnable implements BlockingRunnable {
          reply.reply(response);
          onFinally();
       }
+   }
+
+   private <T, U> BiConsumer<T, U> wrap(BiConsumer<T, U> consumer) {
+      if (context == InfinispanContext.NO_OP) {
+         return consumer;
+      }
+      return (first, second) -> {
+         try (var scope = context.makeCurrent()) {
+            consumer.accept(first, second);
+         }
+      };
    }
 
    private static Throwable unwrap(Throwable throwable) {

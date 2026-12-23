@@ -34,6 +34,7 @@ import org.infinispan.remoting.responses.ResponseGenerator;
 import org.infinispan.remoting.rpc.RpcManager;
 import org.infinispan.statetransfer.OutdatedTopologyException;
 import org.infinispan.statetransfer.StateTransferLock;
+import org.infinispan.telemetry.InfinispanTelemetry;
 import org.infinispan.util.concurrent.BlockingRunnable;
 import org.infinispan.util.concurrent.BlockingTaskAwareExecutorService;
 import org.infinispan.util.logging.Log;
@@ -59,6 +60,7 @@ public abstract class BasePerCacheInboundInvocationHandler implements PerCacheIn
    @Inject StateTransferLock stateTransferLock;
    @Inject ResponseGenerator responseGenerator;
    @Inject ComponentRegistry componentRegistry;
+   @Inject InfinispanTelemetry telemetryService;
    @Inject protected Configuration configuration;
    // Stop after RpcManager, so we stop accepting requests before we are unable to send requests ourselves
    @Inject RpcManager rpcManager;
