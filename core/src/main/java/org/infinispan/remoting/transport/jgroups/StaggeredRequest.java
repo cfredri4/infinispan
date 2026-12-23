@@ -7,7 +7,9 @@ import java.util.concurrent.TimeUnit;
 import org.infinispan.commons.time.TimeService;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.transport.Address;
+import org.infinispan.remoting.transport.RequestTracker;
 import org.infinispan.remoting.transport.ResponseCollector;
+import org.infinispan.remoting.transport.TransportMetricsManager;
 import org.infinispan.remoting.transport.impl.MultiTargetRequest;
 import org.infinispan.remoting.transport.impl.RequestRepository;
 
@@ -24,7 +26,7 @@ public class StaggeredRequest<T> extends MultiTargetRequest<T> {
    private int targetIndex;
 
    public StaggeredRequest(ResponseCollector<Address, T> responseCollector, long requestId, RequestRepository repository,
-                           Collection<Address> targets, Address excludedTarget, JGroupsMetricsManager metricsManager,
+                           Collection<Address> targets, Address excludedTarget, TransportMetricsManager metricsManager,
                            TimeService timeService, ScheduledExecutorService timeoutExecutor, StaggeredSender sender,
                            long timeout, TimeUnit unit) {
       super(responseCollector, requestId, repository, targets, excludedTarget, metricsManager);

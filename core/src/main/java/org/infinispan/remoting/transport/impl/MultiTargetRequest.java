@@ -12,9 +12,9 @@ import org.infinispan.commons.util.Util;
 import org.infinispan.remoting.responses.CacheNotFoundResponse;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.transport.Address;
+import org.infinispan.remoting.transport.RequestTracker;
 import org.infinispan.remoting.transport.ResponseCollector;
-import org.infinispan.remoting.transport.jgroups.JGroupsMetricsManager;
-import org.infinispan.remoting.transport.jgroups.RequestTracker;
+import org.infinispan.remoting.transport.TransportMetricsManager;
 import org.infinispan.util.logging.Log;
 import org.infinispan.util.logging.LogFactory;
 
@@ -30,7 +30,7 @@ public class MultiTargetRequest<T> extends ExclusiveTargetRequest<T> {
    private int missingResponses;
 
    public MultiTargetRequest(ResponseCollector<Address, T> responseCollector, long requestId, RequestRepository repository,
-                             Collection<Address> targets, Address excluded, JGroupsMetricsManager metricsCollector) {
+                             Collection<Address> targets, Address excluded, TransportMetricsManager metricsCollector) {
       super(responseCollector, requestId, repository);
       trackers = new RequestTracker[targets.size()];
       int i = 0;

@@ -16,7 +16,7 @@ import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.transport.AbstractRequest;
 import org.infinispan.remoting.transport.Address;
 import org.infinispan.remoting.transport.ResponseCollector;
-import org.infinispan.remoting.transport.jgroups.JGroupsMetricsManager;
+import org.infinispan.remoting.transport.TransportMetricsManager;
 import org.infinispan.remoting.transport.jgroups.SingleSiteRequest;
 import org.infinispan.remoting.transport.jgroups.StaggeredRequest;
 import org.infinispan.util.logging.Log;
@@ -41,13 +41,13 @@ public class RequestRepository implements Lifecycle {
 
    private final ConcurrentHashMap<Long, Request<?, ?>> requests;
    private final AtomicLong nextRequestId = new AtomicLong(1);
-   private final JGroupsMetricsManager metricsManager;
+   private final TransportMetricsManager metricsManager;
    private final ScheduledExecutorService timeoutExecutor;
    private final TimeService timeService;
 
    private volatile boolean running = true;
 
-   public RequestRepository(JGroupsMetricsManager metricsManager, ScheduledExecutorService timeoutExecutor,
+   public RequestRepository(TransportMetricsManager metricsManager, ScheduledExecutorService timeoutExecutor,
                             TimeService timeService) {
       this.requests = new ConcurrentHashMap<>();
       this.metricsManager = metricsManager;

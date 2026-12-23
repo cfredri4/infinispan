@@ -11,9 +11,9 @@ import org.infinispan.commons.time.TimeService;
 import org.infinispan.factories.GlobalComponentRegistry;
 import org.infinispan.manager.EmbeddedCacheManager;
 import org.infinispan.remoting.transport.Transport;
+import org.infinispan.remoting.transport.TransportMetricsManager;
 import org.infinispan.remoting.transport.impl.Request;
 import org.infinispan.remoting.transport.impl.RequestRepository;
-import org.infinispan.remoting.transport.jgroups.JGroupsMetricsManager;
 import org.infinispan.remoting.transport.jgroups.JGroupsTransport;
 import org.infinispan.test.TestingUtil;
 
@@ -29,8 +29,8 @@ public class CountingRequestRepository extends RequestRepository {
       JGroupsTransport transport = (JGroupsTransport) GlobalComponentRegistry.componentOf(cacheManager, Transport.class);
       RequestRepository requestRepository =
             TestingUtil.extractField(JGroupsTransport.class, transport, "requests");
-      JGroupsMetricsManager metricsManager =
-            TestingUtil.extractField(JGroupsTransport.class, transport, "metricsManager");
+      TransportMetricsManager metricsManager =
+            TestingUtil.extractField(JGroupsTransport.class, transport, "transportMetricsManager");
       ScheduledExecutorService timeoutExecutor =
             TestingUtil.extractField(JGroupsTransport.class, transport, "timeoutExecutor");
       TimeService timeService =
@@ -41,7 +41,7 @@ public class CountingRequestRepository extends RequestRepository {
       return instance;
    }
 
-   private CountingRequestRepository(RequestRepository requestRepository, JGroupsMetricsManager metricsManager,
+   private CountingRequestRepository(RequestRepository requestRepository, TransportMetricsManager metricsManager,
                                       ScheduledExecutorService timeoutExecutor, TimeService timeService) {
       super(metricsManager, timeoutExecutor, timeService);
       requestRepository.forEach(this::addRequest);

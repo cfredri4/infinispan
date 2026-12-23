@@ -10,10 +10,10 @@ import java.util.concurrent.TimeUnit;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.responses.ValidResponse;
 import org.infinispan.remoting.transport.Address;
+import org.infinispan.remoting.transport.NoOpTransportMetricsManager;
 import org.infinispan.remoting.transport.impl.Request;
 import org.infinispan.remoting.transport.impl.RequestRepository;
 import org.infinispan.remoting.transport.impl.SingleResponseCollector;
-import org.infinispan.remoting.transport.jgroups.NoOpJGroupsMetricManager;
 import org.infinispan.test.AbstractInfinispanTest;
 import org.testng.annotations.Test;
 
@@ -27,7 +27,7 @@ public class StateResponseHolderTest extends AbstractInfinispanTest {
    private static final long TIMEOUT_SECONDS = 10;
 
    public void testHeldResponseDoesNotBlockCallerAndIsDeliveredOnRelease() throws Exception {
-      RequestRepository repository = spy(new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null));
+      RequestRepository repository = spy(new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null));
       StateResponseHolder holder = StateResponseHolder.install(repository, "holder", Response::isSuccessful,
             testExecutor(), TIMEOUT_SECONDS, TimeUnit.SECONDS);
       Address target = Address.random();
@@ -46,7 +46,7 @@ public class StateResponseHolderTest extends AbstractInfinispanTest {
    }
 
    public void testHeldResponseIsDeliveredWhenHoldExpires() throws Exception {
-      RequestRepository repository = spy(new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null));
+      RequestRepository repository = spy(new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null));
       // Nobody releases the response, so a short hold keeps the test fast.
       StateResponseHolder holder = StateResponseHolder.install(repository, "holder", Response::isSuccessful,
             testExecutor(), 10, TimeUnit.MILLISECONDS);

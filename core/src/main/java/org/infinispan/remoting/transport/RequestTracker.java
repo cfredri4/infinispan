@@ -1,6 +1,4 @@
-package org.infinispan.remoting.transport.jgroups;
-
-import org.infinispan.remoting.transport.Address;
+package org.infinispan.remoting.transport;
 
 /**
  * A tracker for synchronous requests.

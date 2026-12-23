@@ -11,8 +11,8 @@ import org.infinispan.remoting.responses.CacheNotFoundResponse;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.transport.AbstractRequest;
 import org.infinispan.remoting.transport.Address;
+import org.infinispan.remoting.transport.RequestTracker;
 import org.infinispan.remoting.transport.ResponseCollector;
-import org.infinispan.remoting.transport.jgroups.RequestTracker;
 import org.infinispan.util.logging.Log;
 import org.infinispan.util.logging.LogFactory;
 

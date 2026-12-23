@@ -14,6 +14,9 @@ import org.infinispan.factories.annotations.Inject;
 import org.infinispan.factories.scopes.Scope;
 import org.infinispan.factories.scopes.Scopes;
 import org.infinispan.metrics.config.MicrometerMeterRegistryConfiguration;
+import org.infinispan.remoting.transport.NoOpTransportMetricsManager;
+import org.infinispan.remoting.transport.TransportMetricsManager;
+import org.infinispan.remoting.transport.TransportMetricsManagerImpl;
 import org.infinispan.remoting.transport.jgroups.JGroupsMetricsManager;
 import org.infinispan.remoting.transport.jgroups.JGroupsMetricsManagerImpl;
 import org.infinispan.remoting.transport.jgroups.NoOpJGroupsMetricManager;
@@ -33,6 +36,7 @@ import com.google.errorprone.annotations.concurrent.GuardedBy;
 @DefaultFactoryFor(classes = {
       MetricsCollector.class,
       MetricsRegistry.class,
+      TransportMetricsManager.class,
       JGroupsMetricsManager.class
 })
 @Scope(Scopes.GLOBAL)
@@ -65,7 +69,13 @@ public final class MetricsComponentFactory implements ComponentFactory, AutoInst
             // if no registry available in the classpath, do not try to register/collect metrics in there.
             return NoOpJGroupsMetricManager.INSTANCE;
          } else {
-            return new JGroupsMetricsManagerImpl(globalConfig.metrics().histograms(), globalConfig.metrics().prefix());
+            return new JGroupsMetricsManagerImpl(globalConfig.metrics().prefix());
+         }
+      } else if (componentName.equals(TransportMetricsManager.class.getName())) {
+         if (createMetricRegistry(globalConfig.classLoader()) == NoMetricRegistry.NO_OP_INSTANCE) {
+            return NoOpTransportMetricsManager.INSTANCE;
+         } else {
+            return new TransportMetricsManagerImpl(globalConfig.metrics().histograms(), globalConfig.metrics().prefix());
          }
       }
       throw CONTAINER.factoryCannotConstructComponent(componentName);

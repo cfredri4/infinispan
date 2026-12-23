@@ -83,6 +83,7 @@ import org.infinispan.remoting.transport.NodeVersion;
 import org.infinispan.remoting.transport.PhysicalAddress;
 import org.infinispan.remoting.transport.ResponseCollector;
 import org.infinispan.remoting.transport.Transport;
+import org.infinispan.remoting.transport.TransportMetricsManager;
 import org.infinispan.remoting.transport.XSiteResponse;
 import org.infinispan.remoting.transport.impl.EmptyRaftManager;
 import org.infinispan.remoting.transport.impl.FilterMapResponseCollector;
@@ -190,6 +191,7 @@ public class JGroupsTransport implements Transport {
    protected ExecutorService nonBlockingExecutor;
    @Inject protected CacheManagerJmxRegistration jmxRegistration;
    @Inject protected JGroupsMetricsManager metricsManager;
+   @Inject protected TransportMetricsManager transportMetricsManager;
    @Inject InfinispanTelemetry telemetry;
 
    private final Lock viewUpdateLock = new ReentrantLock();
@@ -213,6 +215,7 @@ public class JGroupsTransport implements Transport {
    // Lifecycle and setup stuff
    // ------------------------------------------------------------------------------------------------------------------
    private boolean running;
+   private boolean registerJGroupsMetrics = true;
 
    public static FORK findFork(JChannel channel) {
       return channel.getProtocolStack().findProtocol(FORK.class);
@@ -245,6 +248,28 @@ public class JGroupsTransport implements Transport {
       this.unreachableSites = new ConcurrentHashMap<>();
       this.version = version;
       initClusterView();
+   }
+
+   /**
+    * Controls whether Infinispan registers JGroups protocol metrics for this transport, including cross-site channels.
+    * Enabled by default. This does not affect Infinispan's per-destination transport metrics or externally registered metrics.
+    * This method must be called before starting the transport.
+    *
+    * @param register {@code true} to register JGroups protocol metrics.
+    * @return this transport.
+    * @throws IllegalStateException if the transport is running.
+    */
+   public JGroupsTransport setRegisterJGroupsMetrics(boolean register) {
+      if (running) {
+         throw new IllegalStateException("Cannot change JGroups metrics registration while the transport is running");
+      }
+      registerJGroupsMetrics = register;
+      return this;
+   }
+
+   static String metricsNodeName(JChannel channel) {
+      org.jgroups.Address addr = channel.address();
+      return addr == null ? channel.name() : addr.toString();
    }
 
    private void initClusterView() {
@@ -484,7 +509,7 @@ public class JGroupsTransport implements Transport {
 
       probeHandler.updateThreadPool(nonBlockingExecutor);
       props = TypedProperties.toTypedProperties(configuration.transport().properties());
-      requests = new RequestRepository(metricsManager, timeoutExecutor, timeService);
+      requests = new RequestRepository(transportMetricsManager, timeoutExecutor, timeService);
 
       initChannel();
 
@@ -1183,7 +1208,7 @@ public class JGroupsTransport implements Transport {
       marshallRequest(message, command, requestId);
       setMessageFlagsForCluster(message, deliverOrder);
       send(message);
-      metricsManager.recordMessageSent(address, message.size(), requestId == Request.NO_REQUEST_ID);
+      transportMetricsManager.recordMessageSent(address, message.size(), requestId == Request.NO_REQUEST_ID);
    }
 
    private void marshallRequest(Message message, Object command, long requestId) {
@@ -1330,7 +1355,7 @@ public class JGroupsTransport implements Transport {
       send(message);
       clusterView.getMembersSet().stream()
             .filter(t -> !t.equals(address))
-            .forEach(t -> metricsManager.recordMessageSent(t, message.size(), requestId == Request.NO_REQUEST_ID));
+            .forEach(t -> transportMetricsManager.recordMessageSent(t, message.size(), requestId == Request.NO_REQUEST_ID));
    }
 
    private void logRequest(long requestId, Object command, Object targets, String type) {
@@ -1410,7 +1435,7 @@ public class JGroupsTransport implements Transport {
          copy.dest(target);
          send(copy);
 
-         metricsManager.recordMessageSent(address, copy.size(), requestId == Request.NO_REQUEST_ID);
+         transportMetricsManager.recordMessageSent(address, copy.size(), requestId == Request.NO_REQUEST_ID);
 
          // Send a different Message instance to each target
          if (it.hasNext()) {
@@ -1649,12 +1674,23 @@ public class JGroupsTransport implements Transport {
 
       @Override
       public void channelConnected(JChannel channel) {
-         metricsManager.onChannelConnected(channel, channel == JGroupsTransport.this.channel);
+         boolean isMainChannel = channel == JGroupsTransport.this.channel;
+         if (isMainChannel) {
+            transportMetricsManager.onTransportConnected(metricsNodeName(channel), channel.clusterName());
+         }
+         if (registerJGroupsMetrics) {
+            metricsManager.onChannelConnected(channel, isMainChannel);
+         }
       }
 
       @Override
       public void channelDisconnected(JChannel channel) {
-         metricsManager.onChannelDisconnected(channel);
+         if (channel == JGroupsTransport.this.channel) {
+            transportMetricsManager.onTransportDisconnected();
+         }
+         if (registerJGroupsMetrics) {
+            metricsManager.onChannelDisconnected(channel);
+         }
       }
 
       @Override

@@ -19,7 +19,7 @@ import org.infinispan.commons.util.concurrent.LifecycleRejectedExecutionHandler;
 import org.infinispan.remoting.responses.Response;
 import org.infinispan.remoting.responses.ValidResponse;
 import org.infinispan.remoting.transport.Address;
-import org.infinispan.remoting.transport.jgroups.NoOpJGroupsMetricManager;
+import org.infinispan.remoting.transport.NoOpTransportMetricsManager;
 import org.infinispan.remoting.transport.jgroups.StaggeredRequest;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
@@ -47,7 +47,7 @@ public class RequestRepositoryTest {
 
    public void testSingleRequestRegistersAndReceivesResponse() throws Exception {
       Address target = Address.random();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null);
 
       Request<Address, ValidResponse<?>> request = repository.singleRequest(
             target, SingleResponseCollector.validOnly(), 0, TimeUnit.MILLISECONDS);
@@ -61,7 +61,7 @@ public class RequestRepositoryTest {
    public void testSingleRequestTimesOutAfterSpecifiedDuration() {
       Address target = Address.random();
       timeoutExecutor = Executors.newSingleThreadScheduledExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       Request<Address, ValidResponse<?>> request = repository.singleRequest(
             target, SingleResponseCollector.validOnly(), 1, TimeUnit.MILLISECONDS);
@@ -74,7 +74,7 @@ public class RequestRepositoryTest {
    public void testSingleRequestWithZeroTimeoutDoesNotTimeout() throws Exception {
       Address target = Address.random();
       timeoutExecutor = Executors.newSingleThreadScheduledExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       Request<Address, ValidResponse<?>> request = repository.singleRequest(
             target, SingleResponseCollector.validOnly(), 0, TimeUnit.MILLISECONDS);
@@ -89,7 +89,7 @@ public class RequestRepositoryTest {
 
    public void testSingleRequestCancelledWhenNotRunning() {
       Address target = Address.random();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null);
       repository.stop();
 
       Request<Address, ValidResponse<?>> request = repository.singleRequest(
@@ -106,7 +106,7 @@ public class RequestRepositoryTest {
       Address self = Address.random();
       Address target1 = Address.random();
       Address target2 = Address.random();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null);
 
       Request<Address, Map<Address, Response>> request = repository.multiRequest(
             List.of(self, target1, target2), self,
@@ -124,7 +124,7 @@ public class RequestRepositoryTest {
 
    public void testMultiRequestAllExcludedCompletesImmediately() throws Exception {
       Address self = Address.random();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null);
 
       Request<Address, Map<Address, Response>> request = repository.multiRequest(
             List.of(self), self,
@@ -144,7 +144,7 @@ public class RequestRepositoryTest {
       Address target2 = Address.random();
       timeoutExecutor = Executors.newSingleThreadScheduledExecutor();
 
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor,
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor,
             new ControlledTimeService());
 
       // Single-target with 1ms timeout will time out
@@ -168,7 +168,7 @@ public class RequestRepositoryTest {
    public void testSingleSiteRequestRegistersAndTimesOut() {
       String site = "NYC";
       timeoutExecutor = Executors.newSingleThreadScheduledExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       Request<String, ValidResponse<?>> request = repository.singleSiteRequest(
             site, SingleResponseCollector.validOnly(), 1, TimeUnit.MILLISECONDS);
@@ -180,7 +180,7 @@ public class RequestRepositoryTest {
 
    public void testSingleSiteRequestRegistersAndReceivesResponse() throws Exception {
       String site = "NYC";
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, null, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, null, null);
 
       Request<String, ValidResponse<?>> request = repository.singleSiteRequest(
             site, SingleResponseCollector.validOnly(), 0, TimeUnit.MILLISECONDS);
@@ -199,7 +199,7 @@ public class RequestRepositoryTest {
    public void testSingleSiteRequestDoesNotThrowAfterStopWithShutDownExecutor() {
       String site = "NYC";
       timeoutExecutor = newTimeoutExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       // Stop the repository and shut down its executor service as happens when stopping a cache manager/transport.
       repository.stop();
@@ -217,7 +217,7 @@ public class RequestRepositoryTest {
       Address self = Address.random();
       Address target = Address.random();
       timeoutExecutor = newTimeoutExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       repository.stop();
       timeoutExecutor.shutdown();
@@ -238,7 +238,7 @@ public class RequestRepositoryTest {
    public void testSingleSiteRequestCancelledWhenTimeoutExecutorShutsDownConcurrently() {
       String site = "NYC";
       timeoutExecutor = newTimeoutExecutor();
-      RequestRepository repository = new RequestRepository(NoOpJGroupsMetricManager.INSTANCE, timeoutExecutor, null);
+      RequestRepository repository = new RequestRepository(NoOpTransportMetricsManager.INSTANCE, timeoutExecutor, null);
 
       // Shut down the executor while the repository is still running: schedule() will be rejected.
       timeoutExecutor.shutdown();
