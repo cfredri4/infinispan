@@ -23,6 +23,7 @@ import org.infinispan.factories.GlobalComponentRegistry;
 import org.infinispan.registry.InternalCacheRegistry;
 import org.infinispan.remoting.transport.Transport;
 import org.infinispan.security.actions.SecurityActions;
+import org.infinispan.telemetry.InfinispanTelemetry;
 import org.infinispan.topology.LocalTopologyManager;
 import org.infinispan.util.logging.Log;
 import org.infinispan.util.logging.LogFactory;
@@ -191,8 +192,9 @@ public class CacheManagerInfo implements JsonSerialization {
    }
 
    public boolean isTracingEnabled() {
-      return cacheManager.getConfigurationManager()
-                 .getGlobalConfiguration().tracing().enabled();
+      InfinispanTelemetry telemetry = SecurityActions.getGlobalComponentRegistry(cacheManager)
+            .getComponent(InfinispanTelemetry.class);
+      return telemetry != null && telemetry.isEnabled();
    }
 
    public boolean allCachesStopped() {

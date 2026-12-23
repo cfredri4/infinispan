@@ -34,8 +34,11 @@ public class GlobalTracingConfigurationBuilder extends AbstractGlobalConfigurati
       return this;
    }
 
+   /**
+    * @return Whether tracing is enabled in the configuration, independent of telemetry provider availability.
+    */
    public boolean enabled() {
-      return attributes.attribute(COLLECTOR_ENDPOINT).get() != null && attributes.attribute(ENABLED).get();
+      return attributes.attribute(ENABLED).get();
    }
 
    public GlobalTracingConfigurationBuilder enable() {

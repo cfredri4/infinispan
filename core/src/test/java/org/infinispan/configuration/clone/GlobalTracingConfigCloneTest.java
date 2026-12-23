@@ -11,15 +11,16 @@ public class GlobalTracingConfigCloneTest {
 
    public void test() {
       GlobalConfigurationBuilder originBuilder = GlobalConfigurationBuilder.defaultClusteredBuilder();
-      originBuilder.tracing().collectorEndpoint("file://in-memory-local-process");
-      assertThat(originBuilder.tracing().enabled()).isTrue();
+      originBuilder.tracing().collectorEndpoint("file://in-memory-local-process").disable();
+      assertThat(originBuilder.tracing().enabled()).isFalse();
 
       GlobalConfiguration original = originBuilder.build();
-      assertThat(original.tracing().enabled()).isTrue();
+      assertThat(original.tracing().enabled()).isFalse();
 
       GlobalConfigurationBuilder clone = GlobalConfigurationBuilder.defaultClusteredBuilder();
       clone.read(original);
 
-      assertThat(clone.tracing().enabled()).isTrue();
+      assertThat(clone.tracing().enabled()).isFalse();
+      assertThat(clone.build().tracing().collectorEndpoint()).isEqualTo(original.tracing().collectorEndpoint());
    }
 }

@@ -430,7 +430,10 @@ public class Server extends BaseServerManagement implements AutoCloseable {
          gcr.registerComponent(this, ServerManagement.class);
 
          if (gcr.getGlobalConfiguration().tracing().security()) {
-            defaultAuditLogger.setTelemetryService(gcr.getComponent(InfinispanTelemetry.class));
+            InfinispanTelemetry telemetry = gcr.getComponent(InfinispanTelemetry.class);
+            if (telemetry != null && telemetry.isEnabled()) {
+               defaultAuditLogger.setTelemetryService(telemetry);
+            }
          }
 
          serverStateManager = new ServerStateManagerImpl(this, cacheManager);

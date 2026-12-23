@@ -53,6 +53,7 @@ import org.infinispan.statetransfer.StateTransferLockImpl;
 import org.infinispan.stats.ClusterCacheStats;
 import org.infinispan.stats.HotKeyTracker;
 import org.infinispan.stats.impl.ClusterCacheStatsImpl;
+import org.infinispan.telemetry.InfinispanTelemetry;
 import org.infinispan.telemetry.impl.CacheSpanAttribute;
 import org.infinispan.transaction.impl.ClusteredTransactionOriginatorChecker;
 import org.infinispan.transaction.impl.TransactionCoordinator;
@@ -118,7 +119,8 @@ public class EmptyConstructorNamedCacheFactory extends AbstractNamedCacheCompone
          return new CommandsFactoryImpl();
       } else if (componentName.equals(PersistenceManager.class.getName())) {
          PersistenceManager persistenceManager = new PersistenceManagerImpl();
-         if (globalConfiguration.tracing().enabled()) {
+         InfinispanTelemetry telemetry = globalComponentRegistry.getComponent(InfinispanTelemetry.class);
+         if (telemetry != null && telemetry.isEnabled()) {
             persistenceManager = new TracedPersistenceManager(persistenceManager);
          }
          if (configuration.persistence().passivation()) {

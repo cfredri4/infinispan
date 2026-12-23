@@ -20,6 +20,7 @@ import org.infinispan.server.core.telemetry.inmemory.InMemoryTelemetryService;
 import org.infinispan.server.core.telemetry.jfr.JfrSpanProcessor;
 import org.infinispan.telemetry.InfinispanTelemetry;
 import org.infinispan.telemetry.impl.DisabledInfinispanTelemetry;
+import org.infinispan.telemetry.impl.OpenTelemetryService;
 import org.jboss.logging.Logger;
 
 import io.opentelemetry.api.OpenTelemetry;
@@ -41,7 +42,8 @@ public class TelemetryServiceFactory extends AbstractComponentFactory implements
       }
 
       GlobalTracingConfiguration tracing = globalConfiguration.tracing();
-      if (!tracing.enabled()) {
+      if (!tracing.enabled() ||
+            (tracing.collectorEndpoint() == null && tracing.exporterProtocol() != TracingExporterProtocol.JFR)) {
          return new DisabledInfinispanTelemetry();
       }
 

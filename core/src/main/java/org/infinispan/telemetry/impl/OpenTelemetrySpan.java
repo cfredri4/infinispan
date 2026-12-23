@@ -1,4 +1,4 @@
-package org.infinispan.server.core.telemetry;
+package org.infinispan.telemetry.impl;
 
 import java.util.Objects;
 

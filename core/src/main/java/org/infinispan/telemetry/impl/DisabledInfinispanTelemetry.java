@@ -8,6 +8,11 @@ import org.infinispan.telemetry.InfinispanTelemetry;
 public class DisabledInfinispanTelemetry implements InfinispanTelemetry {
 
    @Override
+   public boolean isEnabled() {
+      return false;
+   }
+
+   @Override
    public <T> InfinispanSpan<T> startTraceRequest(String operationName, InfinispanSpanAttributes attributes) {
       return DisabledInfinispanSpan.instance();
    }

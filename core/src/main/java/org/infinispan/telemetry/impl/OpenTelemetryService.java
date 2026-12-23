@@ -1,4 +1,4 @@
-package org.infinispan.server.core.telemetry;
+package org.infinispan.telemetry.impl;
 
 import static org.infinispan.telemetry.InfinispanSpanAttributes.CACHE_NAME;
 import static org.infinispan.telemetry.InfinispanSpanAttributes.CATEGORY;
@@ -8,7 +8,6 @@ import org.infinispan.telemetry.InfinispanSpan;
 import org.infinispan.telemetry.InfinispanSpanAttributes;
 import org.infinispan.telemetry.InfinispanSpanContext;
 import org.infinispan.telemetry.InfinispanTelemetry;
-import org.infinispan.telemetry.impl.DisabledInfinispanSpan;
 
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.SpanBuilder;

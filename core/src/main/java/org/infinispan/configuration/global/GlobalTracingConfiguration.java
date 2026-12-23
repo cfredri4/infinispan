@@ -37,14 +37,12 @@ public class GlobalTracingConfiguration extends ConfigurationElement<GlobalTraci
    }
 
    /**
-    * Tracing is enabled by default if "collector-endpoint" is defined.
+    * Whether tracing is enabled globally. A telemetry provider must also be configured for spans to be produced.
     *
-    * @return Whether the tracing is enabled
+    * @return Whether tracing is enabled in the configuration.
     */
    public boolean enabled() {
-      if (!attributes.attribute(ENABLED).get()) return false;
-      if (collectorEndpoint() != null) return true;
-      return exporterProtocol() == TracingExporterProtocol.JFR;
+      return attributes.attribute(ENABLED).get();
    }
 
    /**
